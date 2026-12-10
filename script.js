@@ -265,18 +265,27 @@ Lakshman`
 ========================================== */
 
 const sheetNames = [
-    "Weekly Planning",
-    "Content Calendar",
-    "Project Brief",
-    "Budget Tracker",
-    "Meeting Notes",
-    "Client Intake",
-    "Launch Checklist",
-    "Resource Library",
-    "Team Roster",
-    "Quarterly Review",
-    ...Array.from({ length: 10 }, (_, i) => `Sheet ${i + 11}`)
-];
+    "CAP",
+    "[CAP] UK Alcohol Manual Review workbook",
+    "UKI",
+    "[GCO | UK | GR] GSS Compliance Auditing",
+    "LATAM",
+    "[GCO | LATAM | GR+OFD] GSS Compliance Auditing",
+    "CA",
+    "[GCO | CA | GR] GSS Compliance Auditing",
+    "US",
+    "[GCO | US | GR] GSS Compliance Auditing",
+    "OLD EMEA",
+    "[GCO | FR,ES,IE,ZA,KE | GR] GSS Compliance Auditing",
+    "NEW EMEA",
+    "[GCO | PT,DE,BE,SE,NL,PL,CH,NO,FI,DK | GR] GSS Compliance Auditing",
+    "ANZ",
+    "[GCO | ANZ,LK | GR] GSS Compliance Auditing",
+    "OFD",
+    "[GCO OFD | EMEA-DSA] GSS Compliance Auditing - Restricted Items",
+    "TW",
+    "[GCO | TW | GR] GSS Compliance Auditing"
+  ];
 
 /* ==========================================
    STORAGE INITIALIZATION
