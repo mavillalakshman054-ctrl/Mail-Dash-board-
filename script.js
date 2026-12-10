@@ -1,0 +1,72 @@
+const TEMPLATE_KEY="lakshman_templates_v1", DRAFT_KEY="lakshman_drafts_v1", BACKUP_KEY="lakshman_backups_v1";
+const defaultTemplates=[
+ {title:"Project status — weekly",subject:"Weekly project note — {{date}}",to:["project@northstar.studio"],cc:[],body:"Hi Miraj,\n\nHere is the latest project status as of {{date}}.\n\nHighlights\n• Product review is on track.\n• Development progress is moving forward.\n\nThanks,\nLakshman"},
+ {title:"Design review follow-up",subject:"A few notes after our design review — {{date}}",to:["jo@fieldnotes.co"],cc:[],body:"Hi Jo,\n\nThank you for the thoughtful review on {{date}}. I have folded the agreed changes into the latest version. Please let me know if anything needs another look.\n\nBest,\nLakshman"},
+ {title:"Invoice reminder",subject:"Invoice follow-up — {{date}}",to:["accounts@example.com"],cc:[],body:"Hello,\n\nA quick follow-up on invoice #1842. Could you confirm its expected payment date?\n\nThank you,\nLakshman"},
+ {title:"Meeting confirmation",subject:"Confirmed: our conversation on {{date}}",to:["maya@example.com"],cc:[],body:"Hi Nina,\n\nConfirming our conversation for {{date}}. I have set aside the full hour and will share the agenda shortly.\n\nBest,\nLakshman"},
+ {title:"Partner introduction",subject:"An introduction to Ana — {{date}}",to:["samir@example.com"],cc:[],body:"Hi Samir,\n\nSharing this introduction on {{date}}. I wanted to connect you with Ana, who may be a great person to collaborate with.\n\nBest,\nLakshman"},
+ {title:"Request for materials",subject:"Materials for our next working session — {{date}}",to:["devon@example.com"],cc:[],body:"Hi Devon,\n\nBefore we meet next week on {{date}}, could you send over the latest research notes and the presentation materials?\n\nThanks,\nLakshman"},
+ {title:"Decision log update",subject:"Decision log updated — {{date}}",to:["project@northstar.studio"],cc:[],body:"Hello team,\n\nThe decision log has been updated for {{date}}. Please review the latest entries and reply if anything needs correcting.\n\nThanks,\nLakshman"},
+ {title:"Thank-you note",subject:"Thank you for the conversation — {{date}}",to:["contact@example.com"],cc:[],body:"Hello,\n\nThank you for taking the time to speak with me on {{date}}. I appreciated the conversation and look forward to staying in touch.\n\nBest,\nLakshman"},
+ {title:"Project handover",subject:"Project handover document — {{date}}",to:["team@example.com"],cc:[],body:"Hi team,\n\nPlease find the project handover details for {{date}}. Let me know if you need any additional information.\n\nRegards,\nLakshman"},
+ {title:"Follow-up request",subject:"Following up on our discussion — {{date}}",to:["client@example.com"],cc:[],body:"Hello,\n\nI am following up on our recent discussion on {{date}}. Please share an update when convenient.\n\nThank you,\nLakshman"}
+];
+const sheetNames=["Weekly Planning","Content Calendar","Project Brief","Budget Tracker","Meeting Notes","Client Intake","Launch Checklist","Resource Library","Team Roster","Quarterly Review",...Array.from({length:10},(_,i)=>`Sheet ${i+11}`)];
+let templates=JSON.parse(localStorage.getItem(TEMPLATE_KEY)||"null")||defaultTemplates;
+let drafts=JSON.parse(localStorage.getItem(DRAFT_KEY)||"[]");
+let activeTemplate=0, selectedDate=new Date(), backupDate=new Date(), backupMode="today";
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,"0");
+function fmt(d){return `${pad(d.getMonth()+1)}/${pad(d.getDate())}/${d.getFullYear()}`}
+function iso(d){return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`}
+function dateFor(d){return fmt(d)}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function persistTemplates(){localStorage.setItem(TEMPLATE_KEY,JSON.stringify(templates))}
+function persistDrafts(){localStorage.setItem(DRAFT_KEY,JSON.stringify(drafts))}
+function notify(msg){$("toast").textContent=msg;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),1800)}
+function dateText(s){return s.replaceAll("{{date}}",dateFor(selectedDate))}
+function updateDateLabels(){const t=new Date(),tom=new Date();tom.setDate(tom.getDate()+1);$("todayDate").textContent=fmt(t);$("tomorrowDate").textContent=fmt(tom);$("todayLabel").textContent=fmt(t);$("dateNote").textContent=`Drafts will use ${fmt(selectedDate)}.`}
+function renderTemplates(filter=""){
+ const grid=$("templateGrid");grid.innerHTML="";
+ const matches=templates.map((t,i)=>({t,i})).filter(({t})=>(t.title+" "+t.subject+" "+t.to.join(" ")+" "+t.cc.join(" ")).toLowerCase().includes(filter.toLowerCase()));
+ matches.forEach(({t,i})=>{
+  const excerpt=dateText(t.body).replace(/\n/g," ").slice(0,125);
+  const card=document.createElement("article");card.className="template-card";
+  card.innerHTML=`<div class="card-top"><span><i class="ready-dot"></i>${String(i+1).padStart(2,"0")} &nbsp; READY</span><button class="edit-icon" title="Edit template" data-edit="${i}">✎</button></div><h3>${escapeHtml(t.title)}</h3><div class="subject-line">${escapeHtml(dateText(t.subject))}</div><div class="card-excerpt">${escapeHtml(excerpt)}${excerpt.length>=125?"…":""}</div><div class="card-foot"><span>${escapeHtml(t.to.join(", ")||"No recipient")}</span><span>${t.cc.length?`CC ${t.cc.length}`:"No CC"} &nbsp; Date-aware</span></div><div class="card-actions"><button class="primary-button" data-preview="${i}">Preview ↗</button><button class="secondary-button" data-compose="${i}">➤ Compose</button></div>`;
+  grid.appendChild(card);
+ });
+ $("templateCount").textContent=`${matches.length} of ${templates.length} templates ready`;
+}
+function openTemplate(i){activeTemplate=i;const t=templates[i];$("modalTitle").textContent=t.title;$("modalTo").value=t.to.join(", ");$("modalCc").value=t.cc.join(", ");$("modalSubject").value=dateText(t.subject);$("modalBody").value=dateText(t.body);$("previewModal").classList.remove("hidden")}
+function closeModal(){$("previewModal").classList.add("hidden")}
+function modalData(){return {title:templates[activeTemplate].title,to:$("modalTo").value.trim(),cc:$("modalCc").value.trim(),subject:$("modalSubject").value,body:$("modalBody").value,date:fmt(selectedDate)}}
+function compose(){const d=modalData();const params=new URLSearchParams({view:"cm",fs:"1",to:d.to,cc:d.cc,su:d.subject,body:d.body});window.open("https://mail.google.com/mail/?"+params.toString(),"_blank","noopener");}
+function saveDraft(){const d=modalData();drafts.unshift({...d,id:Date.now()});persistDrafts();renderDrafts();closeModal();notify("Draft saved on this device.")}
+function renderDrafts(){const el=$("draftList");if(!drafts.length){el.innerHTML='<div class="template-card">No saved drafts yet. Open a template and choose “Save draft”.</div>';return}el.innerHTML=drafts.map((d,i)=>`<div class="draft-row"><div><b>${escapeHtml(d.title)}</b><p>${escapeHtml(d.subject)} · ${escapeHtml(d.date)}</p><small>${escapeHtml(d.to||"No recipient")}</small></div><button class="primary-button" data-draft="${i}">Open in Gmail ↗</button></div>`).join("")}
+function backupKey(){return BACKUP_KEY+"_"+iso(backupDate)}
+function getChecks(){return JSON.parse(localStorage.getItem(backupKey())||"{}")}
+function renderBackups(){const checks=getChecks();$("backupRows").innerHTML=sheetNames.map((name,i)=>{const full=`${name} — ${fmt(backupDate)}`;return `<tr><td>${escapeHtml(full)}<span class="sheet-sub">Sheet ${String(i+1).padStart(2,"0")}</span></td><td><button class="copy-button" data-copy="${escapeHtml(full)}">▢ Copy name</button></td><td><label class="status-check"><input type="checkbox" data-check="${i}" ${checks[i]?"checked":""}> ${checks[i]?"Done":"Not taken"}</label></td></tr>`}).join("");const count=Object.values(checks).filter(Boolean).length;$("backupProgress").textContent=`${count} / 20 done`}
+function setBackupDate(mode,date){backupMode=mode;backupDate=date;document.querySelectorAll("[data-backup-mode]").forEach(b=>b.classList.toggle("selected",b.dataset.backupMode===mode));renderBackups()}
+function showPage(page){["templates","drafts","backups"].forEach(p=>$(p+"Page").classList.toggle("hidden",p!==page));document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.page===page));if(page==="drafts")renderDrafts();if(page==="backups")renderBackups()}
+document.addEventListener("click",e=>{
+ const p=e.target.closest("[data-page]");if(p){e.preventDefault();showPage(p.dataset.page)}
+ const preview=e.target.closest("[data-preview]");if(preview)openTemplate(+preview.dataset.preview);
+ const edit=e.target.closest("[data-edit]");if(edit){openTemplate(+edit.dataset.edit);notify("Edit the fields and save as a draft, or compose in Gmail.")}
+ const comp=e.target.closest("[data-compose]");if(comp){openTemplate(+comp.dataset.compose)}
+ const copy=e.target.closest("[data-copy]");if(copy){navigator.clipboard?.writeText(copy.dataset.copy).then(()=>notify("Sheet name copied." )).catch(()=>notify("Please select and copy the sheet name manually."))}
+ const draft=e.target.closest("[data-draft]");if(draft){const d=drafts[+draft.dataset.draft];const params=new URLSearchParams({view:"cm",fs:"1",to:d.to,cc:d.cc,su:d.subject,body:d.body});window.open("https://mail.google.com/mail/?"+params,"_blank","noopener")}
+});
+document.addEventListener("change",e=>{
+ if(e.target.matches("[data-check]")){const checks=getChecks();checks[e.target.dataset.check]=e.target.checked;localStorage.setItem(backupKey(),JSON.stringify(checks));renderBackups()}
+});
+document.querySelectorAll("[data-date-mode]").forEach(b=>b.addEventListener("click",()=>{const d=new Date();if(b.dataset.dateMode==="tomorrow")d.setDate(d.getDate()+1);selectedDate=d;document.querySelectorAll("[data-date-mode]").forEach(x=>x.classList.toggle("selected",x===b));updateDateLabels();renderTemplates($("searchTemplates").value)}));
+$("customDate").addEventListener("change",e=>{if(!e.target.value)return;selectedDate=new Date(e.target.value+"T12:00:00");document.querySelectorAll("[data-date-mode]").forEach(x=>x.classList.remove("selected"));updateDateLabels();renderTemplates($("searchTemplates").value)});
+document.querySelectorAll("[data-backup-mode]").forEach(b=>b.addEventListener("click",()=>{const d=new Date();if(b.dataset.backupMode==="tomorrow")d.setDate(d.getDate()+1);setBackupDate(b.dataset.backupMode,d)}));
+$("backupCustomDate").addEventListener("change",e=>{if(e.target.value)setBackupDate("custom",new Date(e.target.value+"T12:00:00"))});
+$("uncheckAll").addEventListener("click",()=>{localStorage.setItem(backupKey(),"{}");renderBackups()});
+$("searchTemplates").addEventListener("input",e=>renderTemplates(e.target.value));
+$("closeModal").addEventListener("click",closeModal);$("previewModal").addEventListener("click",e=>{if(e.target===$("previewModal"))closeModal()});
+$("saveDraft").addEventListener("click",saveDraft);$("composeMail").addEventListener("click",compose);
+$("closeBanner").addEventListener("click",()=>$("previewBanner").remove());
+$("customDate").value=iso(selectedDate);$("backupCustomDate").value=iso(backupDate);
+updateDateLabels();renderTemplates();renderBackups();renderDrafts();
