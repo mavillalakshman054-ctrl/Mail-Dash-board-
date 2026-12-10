@@ -1,4 +1,5 @@
 const TEMPLATE_KEY="lakshman_templates_v1", DRAFT_KEY="lakshman_drafts_v1", BACKUP_KEY="lakshman_backups_v1";
+const DEFAULT_CC=["sharonrebecca2@uber.com","sbylla2@ext.uber.com","mraza36@ext.uber.com","spawar23@ext.uber.com","rdurbh@ext.uber.com","dmered@ext.uber.com","vgurra@ext.uber.com","hanbum@ext.uber.com"];
 const defaultTemplates=[
  {title:"Project status — weekly",subject:"Weekly project note — {{date}}",to:["project@northstar.studio"],cc:[],body:"Hi Miraj,\n\nHere is the latest project status as of {{date}}.\n\nHighlights\n• Product review is on track.\n• Development progress is moving forward.\n\nThanks,\nLakshman"},
  {title:"Design review follow-up",subject:"A few notes after our design review — {{date}}",to:["jo@fieldnotes.co"],cc:[],body:"Hi Jo,\n\nThank you for the thoughtful review on {{date}}. I have folded the agreed changes into the latest version. Please let me know if anything needs another look.\n\nBest,\nLakshman"},
@@ -13,6 +14,9 @@ const defaultTemplates=[
 ];
 const sheetNames=["Weekly Planning","Content Calendar","Project Brief","Budget Tracker","Meeting Notes","Client Intake","Launch Checklist","Resource Library","Team Roster","Quarterly Review",...Array.from({length:10},(_,i)=>`Sheet ${i+11}`)];
 let templates=JSON.parse(localStorage.getItem(TEMPLATE_KEY)||"null")||defaultTemplates;
+// Ensure every existing and future template starts with the requested CC list.
+templates=templates.map(t=>({...t,to:Array.isArray(t.to)?t.to:[],cc:[...new Set([...DEFAULT_CC,...(Array.isArray(t.cc)?t.cc:[])])]}));
+localStorage.setItem(TEMPLATE_KEY,JSON.stringify(templates));
 let drafts=JSON.parse(localStorage.getItem(DRAFT_KEY)||"[]");
 let activeTemplate=0, selectedDate=new Date(), backupDate=new Date(), backupMode="today";
 const $=id=>document.getElementById(id);
@@ -37,11 +41,16 @@ function renderTemplates(filter=""){
  });
  $("templateCount").textContent=`${matches.length} of ${templates.length} templates ready`;
 }
-function openTemplate(i){activeTemplate=i;const t=templates[i];$("modalTitle").textContent=t.title;$("modalTo").value=t.to.join(", ");$("modalCc").value=t.cc.join(", ");$("modalSubject").value=dateText(t.subject);$("modalBody").value=dateText(t.body);$("previewModal").classList.remove("hidden")}
+function openTemplate(i){activeTemplate=i;const t=templates[i];$("modalTitle").textContent="Edit template";$("modalTemplateName").value=t.title||"";$("modalTo").value=t.to.join(", ");$("modalCc").value=t.cc.join(", ");$("modalSubject").value=t.subject;$("modalBody").value=t.body;$("previewModal").classList.remove("hidden")}
 function closeModal(){$("previewModal").classList.add("hidden")}
-function modalData(){return {title:templates[activeTemplate].title,to:$("modalTo").value.trim(),cc:$("modalCc").value.trim(),subject:$("modalSubject").value,body:$("modalBody").value,date:fmt(selectedDate)}}
-function compose(){const d=modalData();const params=new URLSearchParams({view:"cm",fs:"1",to:d.to,cc:d.cc,su:d.subject,body:d.body});window.open("https://mail.google.com/mail/?"+params.toString(),"_blank","noopener");}
-function saveDraft(){const d=modalData();drafts.unshift({...d,id:Date.now()});persistDrafts();renderDrafts();closeModal();notify("Draft saved on this device.")}
+function splitEmails(value){return value.split(/[;,\n]+/).map(x=>x.trim()).filter(Boolean)}
+function validEmailList(list){return list.every(x=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x))}
+function modalData(){return {title:$("modalTemplateName").value.trim(),to:splitEmails($("modalTo").value),cc:splitEmails($("modalCc").value),subject:$("modalSubject").value,body:$("modalBody").value,date:fmt(selectedDate)}}
+function openGmailDraft(d){if(!validEmailList(d.to)||!validEmailList(d.cc)){alert("Please check the To and CC email addresses.");return}const params=new URLSearchParams({view:"cm",fs:"1",to:d.to.join(","),cc:d.cc.join(","),su:d.subject||"",body:d.body||""});const win=window.open("https://mail.google.com/mail/?"+params.toString(),"_blank");if(!win)alert("Please allow pop-ups for this website so Gmail can open in a new tab.")}
+function compose(){const d=modalData();openGmailDraft({...d,subject:dateText(d.subject),body:dateText(d.body)})}
+function composeTemplate(i){const t=templates[i];if(!t)return;openGmailDraft({to:t.to||[],cc:t.cc||DEFAULT_CC,subject:dateText(t.subject),body:dateText(t.body)})}
+function saveTemplate(){const d=modalData();if(!d.title){alert("Please enter a template name.");return}if(!validEmailList(d.to)||!validEmailList(d.cc)){alert("Please check the To and CC email addresses.");return}templates[activeTemplate]={...templates[activeTemplate],title:d.title,to:d.to,cc:d.cc,subject:d.subject,body:d.body};persistTemplates();renderTemplates($("searchTemplates").value);closeModal();notify("Template updated and saved.")}
+function saveDraft(){const d=modalData();if(!validEmailList(d.to)||!validEmailList(d.cc)){alert("Please check the To and CC email addresses.");return}drafts.unshift({...d,subject:dateText(d.subject),body:dateText(d.body),to:d.to.join(", "),cc:d.cc.join(", "),id:Date.now()});persistDrafts();renderDrafts();closeModal();notify("Draft saved on this device.")}
 function renderDrafts(){const el=$("draftList");if(!drafts.length){el.innerHTML='<div class="template-card">No saved drafts yet. Open a template and choose “Save draft”.</div>';return}el.innerHTML=drafts.map((d,i)=>`<div class="draft-row"><div><b>${escapeHtml(d.title)}</b><p>${escapeHtml(d.subject)} · ${escapeHtml(d.date)}</p><small>${escapeHtml(d.to||"No recipient")}</small></div><button class="primary-button" data-draft="${i}">Open in Gmail ↗</button></div>`).join("")}
 function backupKey(){return BACKUP_KEY+"_"+iso(backupDate)}
 function getChecks(){return JSON.parse(localStorage.getItem(backupKey())||"{}")}
@@ -52,9 +61,9 @@ document.addEventListener("click",e=>{
  const p=e.target.closest("[data-page]");if(p){e.preventDefault();showPage(p.dataset.page)}
  const preview=e.target.closest("[data-preview]");if(preview)openTemplate(+preview.dataset.preview);
  const edit=e.target.closest("[data-edit]");if(edit){openTemplate(+edit.dataset.edit);notify("Edit the fields and save as a draft, or compose in Gmail.")}
- const comp=e.target.closest("[data-compose]");if(comp){openTemplate(+comp.dataset.compose)}
+ const comp=e.target.closest("[data-compose]");if(comp){composeTemplate(+comp.dataset.compose)}
  const copy=e.target.closest("[data-copy]");if(copy){navigator.clipboard?.writeText(copy.dataset.copy).then(()=>notify("Sheet name copied." )).catch(()=>notify("Please select and copy the sheet name manually."))}
- const draft=e.target.closest("[data-draft]");if(draft){const d=drafts[+draft.dataset.draft];const params=new URLSearchParams({view:"cm",fs:"1",to:d.to,cc:d.cc,su:d.subject,body:d.body});window.open("https://mail.google.com/mail/?"+params,"_blank","noopener")}
+ const draft=e.target.closest("[data-draft]");if(draft){const d=drafts[+draft.dataset.draft];openGmailDraft({to:splitEmails(d.to||""),cc:splitEmails(d.cc||""),subject:d.subject,body:d.body})}
 });
 document.addEventListener("change",e=>{
  if(e.target.matches("[data-check]")){const checks=getChecks();checks[e.target.dataset.check]=e.target.checked;localStorage.setItem(backupKey(),JSON.stringify(checks));renderBackups()}
@@ -66,7 +75,7 @@ $("backupCustomDate").addEventListener("change",e=>{if(e.target.value)setBackupD
 $("uncheckAll").addEventListener("click",()=>{localStorage.setItem(backupKey(),"{}");renderBackups()});
 $("searchTemplates").addEventListener("input",e=>renderTemplates(e.target.value));
 $("closeModal").addEventListener("click",closeModal);$("previewModal").addEventListener("click",e=>{if(e.target===$("previewModal"))closeModal()});
-$("saveDraft").addEventListener("click",saveDraft);$("composeMail").addEventListener("click",compose);
+$("saveDraft").addEventListener("click",saveDraft);$("saveTemplate").addEventListener("click",saveTemplate);$("composeMail").addEventListener("click",compose);
 $("closeBanner").addEventListener("click",()=>$("previewBanner").remove());
 $("customDate").value=iso(selectedDate);$("backupCustomDate").value=iso(backupDate);
 updateDateLabels();renderTemplates();renderBackups();renderDrafts();
