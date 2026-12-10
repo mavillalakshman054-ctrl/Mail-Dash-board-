@@ -63,12 +63,13 @@
   </div>
 
   <div class="modal hidden" id="previewModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <div class="modal-card"><button class="modal-close" id="closeModal">×</button><div class="eyebrow">TEMPLATE PREVIEW</div><h2 id="modalTitle"></h2>
-      <label>To <input id="modalTo" type="text" placeholder="email@example.com"></label>
-      <label>CC <input id="modalCc" type="text" placeholder="Add CC email addresses"></label>
+    <div class="modal-card"><button class="modal-close" id="closeModal">×</button><div class="eyebrow">EDIT EMAIL TEMPLATE</div><h2 id="modalTitle">Edit template</h2>
+      <label>Template name <input id="modalTemplateName" type="text" placeholder="Template name"></label>
+      <label>To — separate multiple addresses with commas <textarea id="modalTo" rows="2" placeholder="email@example.com"></textarea></label>
+      <label>CC — separate multiple addresses with commas <textarea id="modalCc" rows="4" placeholder="Add CC email addresses"></textarea></label>
       <label>Subject <input id="modalSubject" type="text"></label>
       <label>Message <textarea id="modalBody" rows="9"></textarea></label>
-      <div class="modal-actions"><button class="secondary-button" id="saveDraft">Save draft</button><button class="primary-button" id="composeMail">↗ Compose in Gmail</button></div>
+      <div class="modal-actions"><button class="secondary-button" id="saveTemplate">Save template</button><button class="secondary-button" id="saveDraft">Save draft</button><button class="primary-button" id="composeMail">↗ Compose in Gmail</button></div>
     </div>
   </div>
   <div class="toast" id="toast"></div>
