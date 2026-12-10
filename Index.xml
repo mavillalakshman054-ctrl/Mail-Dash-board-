@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#105763">
+  <title>Lakshman — Personal Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="preview-banner" id="previewBanner">This is your personal workspace preview. Your changes are saved in this browser.<button id="closeBanner" aria-label="Close banner">×</button></div>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" data-page="templates"><span class="brand-mark">L</span><span><b>Lakshman</b><small>PERSONAL DESK</small></span></a>
+      <div class="side-label">WORKSPACE</div>
+      <button class="nav-item active" data-page="templates"><span>▤</span> Templates <small class="nav-count">10</small></button>
+      <button class="nav-item" data-page="drafts"><span>✉</span> Drafts <i class="dot"></i></button>
+      <div class="side-label tools-label">PERSONAL TOOLS</div>
+      <button class="nav-item" data-page="backups"><span>▦</span> Workspace 2</button>
+      <div class="sidebar-foot"><span class="avatar">L</span><span><b>Lakshman</b><small>Personal workspace</small></span></div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar"><div class="mobile-brand">L <b>Lakshman</b></div><div class="topbar-right"><span id="todayLabel"></span><span class="avatar small-avatar">L</span></div></header>
+
+      <section class="page" id="templatesPage">
+        <div class="eyebrow">PERSONAL COMMUNICATION WORKSPACE</div>
+        <h1>Ready when you are.</h1>
+        <div class="date-toolbar">
+          <strong>▣ &nbsp;Date for drafts</strong>
+          <button class="date-choice selected" data-date-mode="today">Today <span id="todayDate"></span></button>
+          <button class="date-choice" data-date-mode="tomorrow">Tomorrow <span id="tomorrowDate"></span></button>
+          <label class="custom-date">Custom date <input type="date" id="customDate"></label>
+        </div>
+        <p class="date-note" id="dateNote">Drafts will use today's date.</p>
+
+        <div class="library-intro">
+          <div class="eyebrow">⌁ YOUR LIBRARY</div>
+          <h2>Ten messages, already thought<br class="desktop-break"> through.</h2>
+          <p>Choose a template, check the details, and let Gmail do the last mile. Your words stay yours.</p>
+          <input id="searchTemplates" class="search" type="search" placeholder="⌕  Search title, recipient, subject...">
+          <div class="library-meta"><span id="templateCount">10 of 10 templates ready</span><span>⌁ Local changes save instantly</span></div>
+        </div>
+        <div class="template-grid" id="templateGrid"></div>
+      </section>
+
+      <section class="page hidden" id="draftsPage">
+        <div class="eyebrow">YOUR SAVED WORK</div><h1>Drafts, in progress.</h1>
+        <p class="page-lead">Drafts you save from a template stay on this device.</p>
+        <div id="draftList" class="draft-list"></div>
+      </section>
+
+      <section class="page hidden" id="backupsPage">
+        <div class="backup-head"><div class="eyebrow">⌁ DAILY BACKUP LIST</div><h1>Keep every backup<br><span>accounted for.</span></h1>
+          <p>Copy each dated sheet name, finish the backup in Google Sheets, then mark its status here. Checkmarks are saved for the selected date.</p></div>
+        <div class="backup-date-row"><strong>▣ &nbsp;Date on sheet names</strong><div class="date-buttons"><button class="date-choice selected" data-backup-mode="today">Today</button><button class="date-choice" data-backup-mode="tomorrow">Tomorrow</button><label class="custom-date">Custom date <input type="date" id="backupCustomDate"></label></div></div>
+        <div class="backup-title-row"><div><h2>Your 20 sheets</h2><small id="backupProgress">0 / 20 done</small></div><button class="plain-button" id="uncheckAll">× Uncheck all</button></div>
+        <div class="backup-table-wrap"><table class="backup-table"><thead><tr><th>SHEET NAME WITH DATE</th><th>COPY NAME</th><th>STATUS</th></tr></thead><tbody id="backupRows"></tbody></table></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal hidden" id="previewModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card"><button class="modal-close" id="closeModal">×</button><div class="eyebrow">TEMPLATE PREVIEW</div><h2 id="modalTitle"></h2>
+      <label>To <input id="modalTo" type="text" placeholder="email@example.com"></label>
+      <label>CC <input id="modalCc" type="text" placeholder="Add CC email addresses"></label>
+      <label>Subject <input id="modalSubject" type="text"></label>
+      <label>Message <textarea id="modalBody" rows="9"></textarea></label>
+      <div class="modal-actions"><button class="secondary-button" id="saveDraft">Save draft</button><button class="primary-button" id="composeMail">↗ Compose in Gmail</button></div>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="script.js"></script>
+</body>
+</html>
