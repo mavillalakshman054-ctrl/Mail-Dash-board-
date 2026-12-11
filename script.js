@@ -39,13 +39,29 @@ const defaultTemplates = [
 Here's the daily summary report for the [GCO | UK | GR] GSS Compliance Auditing process executed on {{date}}.
 
 
+
+
+
+
 Daily AM report:
+
+
+
+
 
 
 Callouts
 
 
+
+
+
 Partial error screenshot:
+
+
+
+
+
 
 
 
@@ -65,13 +81,26 @@ Lakshman Mavilla`
 Here's the daily summary report for the [GCO | LATAM | GR+OFD] GSS Compliance Auditing process executed on {{date}}.
 
 
+
+
+
+
 Daily AM report:
+
+
+
+
 
 
 Callouts
 
 
+
+
 Partial error screenshot:
+
+
+
 
 
 
@@ -83,7 +112,7 @@ Lakshman Mavilla`
     title: "CA Sheet",
     subject: "[GCO | CA | GR] GSS Compliance Auditing | Internal report - {{date}}",
     to: [
-        "cleof@uber.com,zain@uber.com,daniel.torres@uber.com"
+        "cleof@uber.com,zain@uber.com,franciscad@uber.com,daniel.torres@uber.com"
     ],
     cc: [],
     body: `Hi Team,
@@ -91,13 +120,29 @@ Lakshman Mavilla`
 Here's the daily summary report for the [GCO | CA | GR] GSS Compliance Auditing process executed on {{date}}.
 
 
+
+
+
+
 Daily AM report:
+
+
+
+
 
 
 Callouts
 
 
+
+
+
 Partial error screenshot:
+
+
+
+
+
 
 
 
@@ -117,13 +162,25 @@ Lakshman Mavilla`
 Here's the daily summary report for the [GCO | US | GR] GSS Compliance Auditing process executed on {{date}}.
 
 
+
+
+
 Daily AM report:
+
+
+
+
 
 
 Callouts
 
 
+
+
 Partial error screenshot:
+
+
+
 
 
 
@@ -143,13 +200,25 @@ Lakshman Mavilla`
 Here's the daily summary report for the [GCO | FR,ES,IE,ZA,KE | GR] GSS Compliance Auditing executed on {{date}}.
 
 
+
+
+
 Daily AM report:
+
+
+
 
 
 Callouts
 
 
+
+
+
 Partial error screenshot:
+
+
+
 
 
 
@@ -169,13 +238,28 @@ Lakshman Mavilla`
 Here's the daily summary report for the [GCO | PT,DE,BE,SW,NL,PL,CH | GR] GSS Compliance Auditing executed on {{date}}.
 
 
+
+
+
+
 Daily AM report:
+
+
+
+
 
 
 Callouts
 
 
+
+
+
 Partial error screenshot:
+
+
+
+
 
 
 
@@ -195,13 +279,25 @@ Lakshman Mavilla`
 Here's the daily summary report for the [GCO | ANZ, LK | GR] GSS Compliance Auditing process executed on {{date}}.
 
 
+
+
+
 Daily AM report:
+
+
+
 
 
 Callouts
 
 
+
+
+
 Partial error screenshot:
+
+
+
 
 
 
@@ -221,7 +317,11 @@ Lakshman Mavilla`
 Here's the daily summary report for the [GCO | TW | GR] GSS Compliance Auditing executed on {{date}}.
 
 
+
+
+
 Note: There is no bulk available today.
+
 
 
 Thanks & Regards,
